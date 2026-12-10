@@ -122,14 +122,25 @@ def cmd_discourse(conn: sqlite3.Connection, query: str, limit: int) -> None:
 
 def cmd_concept(conn: sqlite3.Connection, query: str, limit: int) -> None:
     pat = f"%{query}%"
-    nodes = [
-        dict(r)
-        for r in conn.execute(
-            "SELECT id, node_type, name, source_lid, occurrences_json "
-            "FROM concepts WHERE name LIKE ? OR id LIKE ? LIMIT ?",
-            (pat, pat, limit),
-        )
-    ]
+    cols = {r[1] for r in conn.execute("PRAGMA table_info(concepts)")}
+    if "aliases_json" in cols:
+        nodes = [
+            dict(r)
+            for r in conn.execute(
+                "SELECT id, node_type, name, aliases_json, source_lid, occurrences_json "
+                "FROM concepts WHERE name LIKE ? OR aliases_json LIKE ? OR id LIKE ? LIMIT ?",
+                (pat, pat, pat, limit),
+            )
+        ]
+    else:
+        nodes = [
+            dict(r)
+            for r in conn.execute(
+                "SELECT id, node_type, name, source_lid, occurrences_json "
+                "FROM concepts WHERE name LIKE ? OR id LIKE ? LIMIT ?",
+                (pat, pat, limit),
+            )
+        ]
     ids = [n["id"] for n in nodes[:10]]
     edges = []
     if ids:

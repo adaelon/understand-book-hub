@@ -2,7 +2,7 @@
   "catalog_version": "ubk-catalog.v1",
   "format_version": "ubk.v1",
   "repository": "https://github.com/adaelon/understand-book-hub",
-  "updated_at": "2026-12-09T17:44:00+08:00",
+  "updated_at": "2026-12-10T22:24:00+08:00",
   "books": [
     {
       "book_id": "quickstart-demo",
@@ -16,7 +16,7 @@
       "source_url": "https://github.com/adaelon/understand-book",
       "size_bytes": 192512,
       "size_mb": 0.18,
-      "sha256": "32050f90e604f12b4fd441552436217f1695048cac9a57085f8b64f34f5e4fca",
+      "sha256": "fa72782388cf844289442f937843e844b7efabdc8584d8ba205d7a710f70e2a1",
       "source_sha256": "46417691fb7ff8c57003966ed6f1f8897e2c2cf6acf7503a75b2a74f4dd7e1fe",
       "release_tag": "books-v2026.12.10",
       "download_url": "https://github.com/adaelon/understand-book-hub/releases/download/books-v2026.12.10/quickstart-demo.ubk",
@@ -41,9 +41,9 @@
       "edition": "2026.12",
       "license": "MIT",
       "source_url": "https://github.com/adaelon/understand-book",
-      "size_bytes": 11116544,
-      "size_mb": 10.6,
-      "sha256": "bf1f873095280029180e47fa69fefa3bb14aed5f9412ca19aacfcc727e309738",
+      "size_bytes": 11108352,
+      "size_mb": 10.59,
+      "sha256": "ff6c89c14105b3313c388675612bffd6b7b2f1c6a938d0c5a5e87e28ea98dd2d",
       "source_sha256": "8923305d6ab5be4122268f51583d1ab31fa1776f3852f70d6eca422a9f363e23",
       "release_tag": "books-v2026.12.10",
       "download_url": "https://github.com/adaelon/understand-book-hub/releases/download/books-v2026.12.10/understandbook.ubk",
@@ -55,7 +55,7 @@
         "throughline_count": 11,
         "key_stop_count": 1264,
         "discourse_count": 2549,
-        "concept_count": 966
+        "concept_count": 959
       }
     },
     {
@@ -70,7 +70,7 @@
       "source_url": "https://abseil.io/fast/hints.html",
       "size_bytes": 2129920,
       "size_mb": 2.03,
-      "sha256": "4593f7e4b98ff4dfb49a1b791e01bee3f16daada3b6c808207fc7076ac3def0f",
+      "sha256": "8876a911c1b32f7a061a972af15cacc21507de7d844324f1392266deb5309dcf",
       "source_sha256": "2ad2b05705de5e6d3e35052f47bf41d88791523a55fe9729318c3c4a00d10ca3",
       "release_tag": "books-v2026.12.10",
       "download_url": "https://github.com/adaelon/understand-book-hub/releases/download/books-v2026.12.10/performance-hints.ubk",
@@ -82,7 +82,7 @@
         "throughline_count": 3,
         "key_stop_count": 72,
         "discourse_count": 469,
-        "concept_count": 522
+        "concept_count": 520
       }
     },
     {
@@ -95,9 +95,9 @@
       "edition": "2020.03",
       "license": "CC-BY-SA-4.0 AND Apache-2.0",
       "source_url": "https://zh.d2l.ai/",
-      "size_bytes": 21094400,
-      "size_mb": 20.12,
-      "sha256": "5c46331769ddfa2322778ea4d060103e267503a841831a671bdd1000cd83ae60",
+      "size_bytes": 21069824,
+      "size_mb": 20.09,
+      "sha256": "2fab5401a0c0467b0f237047b66ecf4c66c244fb083e46ae20c36232ac877656",
       "source_sha256": "811e7ed8cab481dac4c62bb18d97329b5698c8e25e09222e8d704abeb8cac0ea",
       "release_tag": "books-v2026.12.10",
       "download_url": "https://github.com/adaelon/understand-book-hub/releases/download/books-v2026.12.10/d2l-pytorch.ubk",
@@ -109,7 +109,7 @@
         "throughline_count": 0,
         "key_stop_count": 0,
         "discourse_count": 3594,
-        "concept_count": 1793
+        "concept_count": 1718
       }
     },
     {
@@ -122,9 +122,9 @@
       "edition": "2026",
       "license": "arXiv-Preprint",
       "source_url": "https://github.com/MoonshotAI",
-      "size_bytes": 3211264,
+      "size_bytes": 3207168,
       "size_mb": 3.06,
-      "sha256": "eba86ce3cc55e89bc2a3de49c94af391136d79f159ac7c60ea9c7c935e760865",
+      "sha256": "84c4d668750e24b40abbaf24ea94e7b4d3046a70aef5196052e4c4c2c3264891",
       "source_sha256": "9b7154373afc4f8b2f060591ade424a259fd7a7a4908b26f209a09e7b13eb2b0",
       "release_tag": "books-v2026.12.10",
       "download_url": "https://github.com/adaelon/understand-book-hub/releases/download/books-v2026.12.10/kimik3.ubk",
@@ -136,7 +136,7 @@
         "throughline_count": 0,
         "key_stop_count": 0,
         "discourse_count": 710,
-        "concept_count": 930
+        "concept_count": 926
       }
     },
     {
@@ -149,9 +149,9 @@
       "edition": "2026",
       "license": "arXiv-Preprint",
       "source_url": "https://arxiv.org/",
-      "size_bytes": 4096000,
-      "size_mb": 3.91,
-      "sha256": "995d325777dfd824048ce62117baa3e705821045e61c4ca8d33e57170afa9e6c",
+      "size_bytes": 4091904,
+      "size_mb": 3.9,
+      "sha256": "d4231d933b27855cf63df3bb28dd13a7951436c3429742024a5c93ca2daa5b04",
       "source_sha256": "3605e0a18292afe1a81de2770267edbde5ff49e8960fef57510ebee802ef252e",
       "release_tag": "books-v2026.12.10",
       "download_url": "https://github.com/adaelon/understand-book-hub/releases/download/books-v2026.12.10/a-survey-of-agent-memory.ubk",
@@ -163,7 +163,7 @@
         "throughline_count": 4,
         "key_stop_count": 15,
         "discourse_count": 796,
-        "concept_count": 800
+        "concept_count": 792
       }
     },
     {
@@ -176,9 +176,9 @@
       "edition": "2026.12.08",
       "license": "Author-Attribution-See-spaces.ac.cn/archives/6508",
       "source_url": "https://spaces.ac.cn/archives/6508",
-      "size_bytes": 250970112,
-      "size_mb": 239.34,
-      "sha256": "a8a8e26a0fe652c21ce10b10ce7c374a3ec90ab45872bc11b7b5ecaa50d7fd40",
+      "size_bytes": 250826752,
+      "size_mb": 239.21,
+      "sha256": "1ada55237cbb0a56f01bf110a7ec4e3008fc6472275d64b2114e3f90db08d8af",
       "source_sha256": "2195e0107955e687c807f05445518c8093115610ebf202fce7ed1c781255451e",
       "release_tag": "books-v2026.12.10",
       "download_url": "https://github.com/adaelon/understand-book-hub/releases/download/books-v2026.12.10/spaces-llm-20261208.ubk",
@@ -190,7 +190,7 @@
         "throughline_count": 8,
         "key_stop_count": 1995,
         "discourse_count": 19831,
-        "concept_count": 23078
+        "concept_count": 21617
       }
     },
     {
@@ -203,9 +203,9 @@
       "edition": "2026.12.08",
       "license": "MIT-Skeleton-Metadata",
       "source_url": "https://spaces.ac.cn/",
-      "size_bytes": 56197120,
-      "size_mb": 53.59,
-      "sha256": "00a2c3853715464e38a750a54efb78b3dde05b4713cbd6edb3174361d1783d2a",
+      "size_bytes": 56057856,
+      "size_mb": 53.46,
+      "sha256": "91d7e603fcca50dda0c8ed24a6527cf43587bd1812712e9a1375331a69748721",
       "source_sha256": "2195e0107955e687c807f05445518c8093115610ebf202fce7ed1c781255451e",
       "release_tag": "books-v2026.12.10",
       "download_url": "https://github.com/adaelon/understand-book-hub/releases/download/books-v2026.12.10/spaces-llm-20261208-lens.ubk",
@@ -217,7 +217,7 @@
         "throughline_count": 8,
         "key_stop_count": 1995,
         "discourse_count": 19831,
-        "concept_count": 23078
+        "concept_count": 21617
       }
     },
     {
@@ -230,9 +230,9 @@
       "edition": "2026",
       "license": "Author-Online-Draft",
       "source_url": "https://ai-infra-book.github.io/",
-      "size_bytes": 20869120,
-      "size_mb": 19.9,
-      "sha256": "9627e69b9714f334f272791ac90358cb3a512f130a5005a68131ca5410d987c0",
+      "size_bytes": 20856832,
+      "size_mb": 19.89,
+      "sha256": "62b1f4db05aa6cb354f244e939e244b3d3a0379cb502ab4f8d05da3327e8564b",
       "source_sha256": "c98c4611a31776be1a3ddfe96c4a8d16e38c2b05f16bafeb3960c3482cd1ccac",
       "release_tag": "books-v2026.12.10",
       "download_url": "https://github.com/adaelon/understand-book-hub/releases/download/books-v2026.12.10/ai-infra-book-complete.ubk",
@@ -244,7 +244,7 @@
         "throughline_count": 0,
         "key_stop_count": 0,
         "discourse_count": 0,
-        "concept_count": 2949
+        "concept_count": 2864
       }
     },
     {
@@ -257,9 +257,9 @@
       "edition": "2026.12",
       "license": "MIT-Skeleton-Metadata",
       "source_url": "https://github.com/adaelon/understand-book-hub",
-      "size_bytes": 4247552,
-      "size_mb": 4.05,
-      "sha256": "9bef86af631e16f1cfeabd0ac8ee12250d1daa6c0346d4b1dcf210478ec83474",
+      "size_bytes": 4255744,
+      "size_mb": 4.06,
+      "sha256": "03403c4f666c65eec9e8e0ab5e20015910986df2592ceab5851cd3210531c8df",
       "source_sha256": "bd557c3265a7902d53dd232a4008d2e9f81dcb9ad2d6efe5c98d5b1db1bd4195",
       "release_tag": "books-v2026.12.10",
       "download_url": "https://github.com/adaelon/understand-book-hub/releases/download/books-v2026.12.10/understanding-arguments-lens.ubk",
@@ -271,7 +271,7 @@
         "throughline_count": 14,
         "key_stop_count": 274,
         "discourse_count": 5810,
-        "concept_count": 2322
+        "concept_count": 2261
       }
     },
     {
@@ -284,9 +284,9 @@
       "edition": "2026.12",
       "license": "MIT-Skeleton-Metadata",
       "source_url": "https://github.com/adaelon/understand-book-hub",
-      "size_bytes": 1056768,
-      "size_mb": 1.01,
-      "sha256": "97ee108dc496cbb52099202e5d3b290b9f12f3ba617694d7aecd6d91f906e79d",
+      "size_bytes": 1052672,
+      "size_mb": 1.0,
+      "sha256": "4704a1772988ad87a03c2fcd2d7bfa1b81c0b9addc3f281782014c61361c5dc5",
       "source_sha256": "57e6d2c1f044b95362ef7ee22dfa95ef25f27821ae1df0603b4fcb4547e43915",
       "release_tag": "books-v2026.12.10",
       "download_url": "https://github.com/adaelon/understand-book-hub/releases/download/books-v2026.12.10/logic-of-failure-lens.ubk",
@@ -298,7 +298,7 @@
         "throughline_count": 0,
         "key_stop_count": 54,
         "discourse_count": 1435,
-        "concept_count": 431
+        "concept_count": 429
       }
     }
   ]

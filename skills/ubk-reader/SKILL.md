@@ -15,11 +15,12 @@ Never attempt to dump an entire `.ubk` or the entire `nodes` table into context.
 1. **Direct SQLite (Zero-Install Default)**: Works anywhere with Python 3 (`import sqlite3`) or `sqlite3` CLI. Always open in **read-only URI mode** (`file:<path>?mode=ro`) so you never create lock files or mutate `mtime`.
    - If `scripts/ubk_query.py` from `understand-book-hub` is present, prefer:
      ```bash
-     python scripts/ubk_query.py <book.ubk> info
-     python scripts/ubk_query.py <book.ubk> spine
-     python scripts/ubk_query.py <book.ubk> search "<keyword>"
-     python scripts/ubk_query.py <book.ubk> formula "<symbol_or_term>"
-     python scripts/ubk_query.py <book.ubk> read <lid>
+     python scripts/ubk_query.py info <book.ubk>
+     python scripts/ubk_query.py spine <book.ubk>
+     python scripts/ubk_query.py search <book.ubk> "<keyword>"
+     python scripts/ubk_query.py formula <book.ubk> "<symbol_or_term>"
+     python scripts/ubk_query.py concept <book.ubk> "<term_or_alias>"
+     python scripts/ubk_query.py read <book.ubk> <lid>
      ```
    - Otherwise use a one-line Python stdlib snippet:
      ```bash
@@ -57,6 +58,9 @@ Never attempt to dump an entire `.ubk` or the entire `nodes` table into context.
 
    SELECT lid, local_function, rhetorical_move, local_summary, relations_json
    FROM discourse WHERE lid = '1.2.3' OR local_summary LIKE '%keyword%' LIMIT 20;
+
+   SELECT id, node_type, name, aliases_json, occurrences_json
+   FROM concepts WHERE name LIKE '%keyword%' OR aliases_json LIKE '%keyword%' LIMIT 20;
    ```
 5. **Read Exact Verbatim Leaves & Siblings (`nodes`)**:
    - Container nodes (`is_leaf = 0`) store `heading` and `text IS NULL`; leaf nodes (`is_leaf = 1`) store verbatim `text`:
