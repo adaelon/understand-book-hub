@@ -1,13 +1,6 @@
 #!/usr/bin/env python3
-"""Export `spaces-llm-20261208.ubk` into a 1:1 `spaces-index`-aligned Static Cloud Lens (`spaces-lens/`).
-
-Generates zero-backend static JSON endpoints for GitHub Pages so:
-1. Local Coding Agents (Codex, Claude Code, Cursor) can query cross-article reasoning throughlines
-   and 11,615 formula parameter definitions with ZERO binary installation and ZERO 239 MB download,
-   pulling verbatim verified Markdown directly from `caojiaolong.github.io/spaces-index/mirror/<id>/article.md`.
-2. Static web readers (such as `spaces-index`) can optionally fetch `spaces-lens/articles/<id>.json`
-   on demand (~15-35 KB) to display formula symbol tables and cross-article prerequisites while
-   keeping original author prose strictly separated from system-generated interpretation.
+"""Export `spaces-llm-20261208.ubk` into a 1:1 `spaces-index`-aligned Static Cloud Lens (`spaces-lens/`)
+with full monotonic `LID <-> spaces-index article.md` coordinate anchoring (`sections` + `lid_anchors`).
 """
 
 from __future__ import annotations
@@ -17,7 +10,7 @@ import re
 import sqlite3
 import unicodedata
 import urllib.request
-from collections import Counter, defaultdict
+from collections import defaultdict
 from pathlib import Path
 
 SPACES_INDEX_BASE = "https://caojiaolong.github.io/spaces-index"
@@ -37,6 +30,14 @@ def article_root_lid(lid: str) -> str | None:
     return None
 
 
+def make_probe(text: str) -> str:
+    t = re.sub(r"^#+\s*", "", text.strip())
+    # Strip markdown link URLs [label](url) -> label so internal (#a10407) vs (https://...) never diverges
+    t = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", t)
+    t = re.sub(r"\s+", " ", t).strip()
+    return t[:20]
+
+
 def main() -> None:
     hub_root = Path(__file__).resolve().parent.parent
     repo_root = hub_root.parent
@@ -48,7 +49,7 @@ def main() -> None:
     print("1. Fetching live spaces-index catalog.json ...")
     req = urllib.request.Request(
         f"{SPACES_INDEX_BASE}/catalog.json",
-        headers={"User-Agent": "UnderstandBookHub-LensBuilder/1.0"},
+        headers={"User-Agent": "UnderstandBookHub-LensBuilder/1.1"},
     )
     with urllib.request.urlopen(req, timeout=20) as resp:
         si_catalog = json.loads(resp.read().decode("utf-8"))
@@ -59,12 +60,10 @@ def main() -> None:
     conn = sqlite3.connect(ubk_path.resolve().as_uri() + "?mode=ro", uri=True)
     conn.row_factory = sqlite3.Row
 
-    # Part headings (1.9 .. 1.18)
     spine_rows = [dict(r) for r in conn.execute("SELECT * FROM structure_spine ORDER BY ord")]
     part_headings = {r["lid"]: r["heading"] for r in spine_rows}
 
-    # 2. Align all 495 depth=3 articles to spaces-index post_id
-    print("2. Aligning 495 articles in .ubk to spaces-index post IDs ...")
+    print("2. Aligning 495 articles & building per-article LID section trees + monotonic anchors ...")
     placeholders = ",".join("?" for _ in PART_LIDS)
     raw_articles = conn.execute(
         f"SELECT lid, parent_lid, heading, ord FROM nodes "
@@ -74,16 +73,21 @@ def main() -> None:
 
     lid_to_post_id: dict[str, str] = {}
     post_id_to_meta: dict[str, dict] = {}
+    sections_by_alid: dict[str, list[dict]] = defaultdict(list)
+    lid_to_section_title: dict[str, str] = {}
+    anchors_by_alid: dict[str, list[list[str]]] = defaultdict(list)
 
     for row in raw_articles:
         alid = row["lid"]
         heading = row["heading"] or ""
-        leaves = conn.execute(
-            "SELECT text FROM nodes WHERE (lid LIKE ? OR parent_lid=?) AND is_leaf=1 ORDER BY ord LIMIT 8",
-            (alid + ".%", alid),
+        sub_nodes = conn.execute(
+            "SELECT lid, parent_lid, depth, kind, is_leaf, heading, text "
+            "FROM nodes WHERE lid LIKE ? ORDER BY ord",
+            (alid + ".%",),
         ).fetchall()
-        joined = "\n".join((r["text"] or "") for r in leaves)
-        m = re.search(r"spaces\.ac\.cn/archives/(\d+)", joined)
+
+        joined_head = "\n".join((r["text"] or "") for r in sub_nodes[:10] if r["is_leaf"])
+        m = re.search(r"spaces\.ac\.cn/archives/(\d+)", joined_head)
         pid = None
         if m and m.group(1) in by_id:
             pid = m.group(1)
@@ -113,48 +117,93 @@ def main() -> None:
             "lens_url": f"{HUB_PAGES_BASE}/spaces-lens/articles/{pid}.json",
         }
 
-    print(f"   Aligned {len(lid_to_post_id)} articles -> {len(post_id_to_meta)} unique post IDs.")
+        prefix_len = len(alid)
+        current_sec_heading = "引言"
+        for n in sub_nodes:
+            nlid = n["lid"]
+            rel_lid = nlid[prefix_len:]  # e.g. ".8" or ".14.54"
+            if not n["is_leaf"] and n["heading"]:
+                current_sec_heading = n["heading"].strip()
+                sections_by_alid[alid].append(
+                    {
+                        "lid": nlid,
+                        "depth": n["depth"] - 3,
+                        "heading": current_sec_heading,
+                    }
+                )
+                lid_to_section_title[nlid] = current_sec_heading
+                anchors_by_alid[alid].append([rel_lid, "s", current_sec_heading[:20]])
+            elif n["is_leaf"] and n["text"]:
+                lid_to_section_title[nlid] = current_sec_heading
+                raw = n["text"].strip()
+                if (
+                    raw.startswith("> 作者：苏剑林")
+                    or raw.startswith("<a id=")
+                    or raw.startswith("### ")
+                    or raw.startswith("[![")
+                ):
+                    continue
+                probe = make_probe(raw)
+                if probe:
+                    kshort = "f" if n["kind"] == "formula" else ("c" if n["kind"] == "code" else "p")
+                    anchors_by_alid[alid].append([rel_lid, kshort, probe])
 
-    # 3. Group key_stops, formulas + formula_parameters, discourse by article root LID
-    print("3. Indexing formulas (11,615), parameters, key stops, and discourse moves ...")
+    def find_section_for_lid(lid: str) -> str:
+        cur = lid
+        while cur:
+            if cur in lid_to_section_title:
+                return lid_to_section_title[cur]
+            if "." not in cur:
+                break
+            cur = cur.rsplit(".", 1)[0]
+        return "引言"
+
+    print("3. Indexing formulas (11,615), parameters (with evidence_lids), key stops, and discourse ...")
     stops_by_alid: dict[str, list[dict]] = defaultdict(list)
-    for r in conn.execute("SELECT id, lid, stop_type, title, reason FROM structure_key_stops"):
+    for r in conn.execute("SELECT id, lid, stop_type, title, reason, evidence_lids_json FROM structure_key_stops"):
         alid = article_root_lid(r["lid"])
         if alid in lid_to_post_id:
             stops_by_alid[alid].append(
                 {
                     "id": r["id"],
                     "lid": r["lid"],
+                    "section": find_section_for_lid(r["lid"]),
                     "stop_type": r["stop_type"],
                     "title": r["title"],
                     "reason": r["reason"],
+                    "evidence_lids": json.loads(r["evidence_lids_json"] or "[]"),
                 }
             )
 
     params_by_flid: dict[str, list[dict]] = defaultdict(list)
     for r in conn.execute(
-        "SELECT formula_lid, symbol, label, meaning, unit, domain FROM formula_parameters ORDER BY ord"
+        "SELECT formula_lid, symbol, label, meaning, unit, domain, evidence_lids_json FROM formula_parameters ORDER BY ord"
     ):
-        item = {"symbol": r["symbol"], "meaning": r["meaning"]}
+        item: dict = {"symbol": r["symbol"], "meaning": r["meaning"]}
         if r["label"]:
             item["label"] = r["label"]
         if r["unit"]:
             item["unit"] = r["unit"]
         if r["domain"]:
             item["domain"] = r["domain"]
+        ev = json.loads(r["evidence_lids_json"] or "[]")
+        if ev:
+            item["evidence_lids"] = ev
         params_by_flid[r["formula_lid"]].append(item)
 
     formulas_by_alid: dict[str, list[dict]] = defaultdict(list)
     total_formulas_exported = 0
-    for r in conn.execute("SELECT formula_lid, latex, overall_meaning FROM formulas"):
+    for r in conn.execute("SELECT formula_lid, latex, overall_meaning, evidence_lids_json FROM formulas"):
         alid = article_root_lid(r["formula_lid"])
         if alid in lid_to_post_id:
             total_formulas_exported += 1
             formulas_by_alid[alid].append(
                 {
                     "formula_lid": r["formula_lid"],
+                    "section": find_section_for_lid(r["formula_lid"]),
                     "latex": (r["latex"] or "").strip(),
                     "overall_meaning": r["overall_meaning"],
+                    "evidence_lids": json.loads(r["evidence_lids_json"] or "[]"),
                     "parameters": params_by_flid.get(r["formula_lid"], []),
                 }
             )
@@ -168,16 +217,15 @@ def main() -> None:
             discourse_by_alid[alid].append(
                 {
                     "lid": r["lid"],
+                    "section": find_section_for_lid(r["lid"]),
                     "local_function": r["local_function"],
                     "rhetorical_move": r["rhetorical_move"],
                     "summary": r["local_summary"],
                 }
             )
 
-    # 4. Build concept router & cross-article concept graph
     print("4. Building cross-article concept router and dependency edges ...")
     concept_info: dict[str, dict] = {}
-    concept_to_pids: dict[str, list[str]] = {}
     pid_to_concepts: dict[str, list[dict]] = defaultdict(list)
 
     for r in conn.execute("SELECT id, node_type, name, source_lid, occurrences_json FROM concepts"):
@@ -201,12 +249,10 @@ def main() -> None:
         if not pids_ordered:
             continue
         concept_info[cid] = {"id": cid, "type": ctype, "name": cname, "pids": pids_ordered}
-        concept_to_pids[cid] = pids_ordered
         if ctype != "claim":
             for pid in pids_ordered[:12]:
                 pid_to_concepts[pid].append({"name": cname, "type": ctype, "span_articles": len(pids_ordered)})
 
-    # Cross-article links via concept_edges + shared rare concepts + throughlines + series
     related_scores: dict[str, dict[str, dict]] = defaultdict(dict)
 
     def add_relation(p1: str, p2: str, rel: str, via: str, weight: float = 1.0) -> None:
@@ -220,7 +266,6 @@ def main() -> None:
             if via not in cur["via"] and len(cur["via"]) < 4:
                 cur["via"].append(via)
 
-    # Series neighbors
     by_series: dict[str, list[dict]] = defaultdict(list)
     for meta in post_id_to_meta.values():
         if meta["series"]:
@@ -233,7 +278,6 @@ def main() -> None:
             if idx + 1 < len(items):
                 add_relation(item["post_id"], items[idx + 1]["post_id"], "series_next", f"同系列后篇：{sname}", 5.0)
 
-    # Throughlines resolved to articles
     throughlines_out = []
     for r in conn.execute("SELECT * FROM structure_throughlines ORDER BY id"):
         ev_lids = json.loads(r["evidence_lids_json"] or "[]") + json.loads(r["lids_json"] or "[]")
@@ -251,6 +295,7 @@ def main() -> None:
                             "post_id": pid,
                             "title": m["title"],
                             "ubk_lid": alid,
+                            "entry_lid": elid,
                             "spaces_url": m["spaces_url"],
                             "spaces_index_read_url": m["spaces_index_read_url"],
                         }
@@ -274,7 +319,6 @@ def main() -> None:
             }
         )
 
-    # Concept edges across distinct articles
     for r in conn.execute("SELECT source, target, edge_type, weight FROM concept_edges"):
         c1 = concept_info.get(r["source"])
         c2 = concept_info.get(r["target"])
@@ -287,7 +331,6 @@ def main() -> None:
                     if p1 != p2:
                         add_relation(p1, p2, r["edge_type"], via_label, float(r["weight"] or 1.0))
 
-    # Shared specific concepts (occurring in 2..=8 articles)
     for cid, cinfo in concept_info.items():
         pids = cinfo["pids"]
         if cinfo["type"] != "claim" and 2 <= len(pids) <= 8:
@@ -296,16 +339,16 @@ def main() -> None:
                     if p1 != p2:
                         add_relation(p1, p2, "shared_concept", cinfo["name"], 1.5)
 
-    # 5. Write per-article `spaces-lens/articles/<post_id>.json`
-    print("5. Writing 495 per-article lens JSON files ...")
+    print("5. Writing 495 per-article lens JSON files with sections + lid_anchors ...")
     articles_summary = []
     for alid, pid in lid_to_post_id.items():
         meta = post_id_to_meta[pid]
         formulas = formulas_by_alid.get(alid, [])
         stops = stops_by_alid.get(alid, [])
         disc = discourse_by_alid.get(alid, [])
+        sections = sections_by_alid.get(alid, [])
+        anchors = anchors_by_alid.get(alid, [])
 
-        # Deduplicate & rank top concepts for this article
         seen_cnames: set[str] = set()
         top_concepts = []
         for c in sorted(pid_to_concepts.get(pid, []), key=lambda x: (x["span_articles"] == 1, -x["span_articles"])):
@@ -315,7 +358,6 @@ def main() -> None:
             if len(top_concepts) >= 18:
                 break
 
-        # Top 8 related articles
         rel_items = sorted(
             related_scores.get(pid, {}).items(),
             key=lambda kv: -kv[1]["score"],
@@ -333,7 +375,7 @@ def main() -> None:
         ]
 
         article_lens = {
-            "schema_version": "ubk-cloud-lens.v1",
+            "schema_version": "ubk-cloud-lens.v1.1",
             "post_id": pid,
             "title": meta["title"],
             "date": meta["date"],
@@ -354,21 +396,26 @@ def main() -> None:
                 "interpretation_layer_notice": (
                     "本文件中的公式符号拆解（formulas/parameters）、关键停靠点（key_stops）、"
                     "论证职能（discourse）与跨篇关联（related_articles）均由 Understand Book 预构建系统自动生成，"
-                    "属于外部系统导读层，非苏剑林老师本人撰写，亦不替代原文。需核对完整推导原文，请拉取 spaces_index_markdown_url 或访问 original_url。"
+                    "属于外部系统导读层，非苏剑林老师本人撰写，亦不替代原文。需核对完整推导原文，请按 lid_anchors 对齐拉取 spaces_index_markdown_url 或访问 original_url。"
                 ),
             },
             "source_summary": meta["source_summary"],
             "stats": {
+                "section_count": len(sections),
                 "formula_count": len(formulas),
                 "parameter_count": sum(len(f["parameters"]) for f in formulas),
                 "key_stop_count": len(stops),
                 "discourse_count": len(disc),
+                "anchor_count": len(anchors),
             },
+            "sections": sections,
             "top_concepts": top_concepts,
             "key_stops": stops,
             "formulas": formulas,
             "discourse": disc,
             "related_articles": related_out,
+            # Compact monotonic LID->article.md coordinate bridge: [relative_lid, kind('s'|'p'|'f'|'c'), 20-char normalized probe]
+            "lid_anchors": anchors,
         }
         (articles_dir / f"{pid}.json").write_text(
             json.dumps(article_lens, ensure_ascii=False, separators=(",", ":")),
@@ -395,7 +442,6 @@ def main() -> None:
             }
         )
 
-    # 6. Write compact `concepts-index.json` router (< 1.5 MB)
     print("6. Writing concepts-index.json & spine.json & manifest.json ...")
     merged_terms: dict[str, dict] = {}
     for cid, cinfo in concept_info.items():
@@ -412,7 +458,6 @@ def main() -> None:
                 if p not in merged_terms[key]["pids"]:
                     merged_terms[key]["pids"].append(p)
 
-    # Keep top 4,500 most informative technical concepts (spanning 1..60 articles)
     ranked_terms = sorted(
         merged_terms.values(),
         key=lambda x: (-(2 <= len(x["pids"]) <= 25), -len(x["pids"]), len(x["term"])),
@@ -447,7 +492,7 @@ def main() -> None:
     (out_dir / "spine.json").write_text(
         json.dumps(
             {
-                "schema_version": "ubk-cloud-spine.v1",
+                "schema_version": "ubk-cloud-spine.v1.1",
                 "book_id": "spaces-llm-20261208",
                 "title": "科学空间：大模型与生成模型精构合集（495 篇 · 对齐 spaces-index）",
                 "article_count": len(articles_summary),
@@ -462,7 +507,7 @@ def main() -> None:
     )
 
     manifest = {
-        "schema_version": "ubk-cloud-lens-manifest.v1",
+        "schema_version": "ubk-cloud-lens-manifest.v1.1",
         "book_id": "spaces-llm-20261208",
         "title": "科学空间：大模型文章合集（495 篇 · .ubk 在线流式导读透镜）",
         "aligned_with": {
@@ -470,15 +515,16 @@ def main() -> None:
             "upstream_site": SPACES_INDEX_BASE,
             "matched_articles": len(articles_summary),
             "unmatched_articles": 0,
+            "lid_coordinate_bridge": "monotonic lid_anchors ([relative_lid, kind, 20-char normalized probe]) + section headings map every .ubk LID onto verbatim character offsets in spaces-index mirror/<post_id>/article.md",
         },
         "attribution_and_license": {
             "original_author": "苏剑林 (https://spaces.ac.cn/)",
             "original_license": "CC BY-NC-ND 2.5 CN (https://spaces.ac.cn/archives/6508)",
             "upstream_markdown_mirror": f"{SPACES_INDEX_BASE}/mirror/{{post_id}}/article.md",
             "separation_statement": (
-                "严格区分原文与系统解读：苏剑林老师原文不在此静态目录重写或篡改，Coding Agent 与前端按 post_id 直接从 "
-                "spaces-index 拉取逐字节校验的原文 Markdown；本目录仅提供 Understand Book 预构建的公式符号参数表、"
-                "跨篇演进主线与段落论证职能索引（MIT 许可的系统元数据层）。"
+                "严格区分原文与系统解读：苏剑林老师原文不在此静态目录重写或篡改，Coding Agent 与前端按 post_id + lid_anchors 直接从 "
+                "spaces-index 拉取并精准切片逐字节校验的原文 Markdown；本目录仅提供 Understand Book 预构建的公式符号参数表、"
+                "跨篇演进主线、段落论证职能与单调 LID 坐标锚点（MIT 许可的系统元数据层）。"
             ),
             "offline_ubk_packages": {
                 "lens_ubk_54mb": "https://github.com/adaelon/understand-book-hub/releases/download/books-v2026.12.10/spaces-llm-20261208-lens.ubk",
@@ -505,7 +551,7 @@ def main() -> None:
     )
 
     total_bytes = sum(p.stat().st_size for p in out_dir.rglob("*.json"))
-    print(f"Done! Exported {len(articles_summary)} article lenses. Total spaces-lens/ size: {total_bytes / 1048576:.2f} MB")
+    print(f"Done! Exported {len(articles_summary)} article lenses with LID anchors. Total spaces-lens/ size: {total_bytes / 1048576:.2f} MB")
 
 
 if __name__ == "__main__":

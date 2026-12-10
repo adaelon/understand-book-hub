@@ -1,5 +1,5 @@
 {
-  "schema_version": "ubk-cloud-spine.v1",
+  "schema_version": "ubk-cloud-spine.v1.1",
   "book_id": "spaces-llm-20261208",
   "title": "科学空间：大模型与生成模型精构合集（495 篇 · 对齐 spaces-index）",
   "article_count": 495,
@@ -120,6 +120,7 @@
           "post_id": "9752",
           "title": "BytePiece：更纯粹、更高压缩率的Tokenizer",
           "ubk_lid": "1.9.42",
+          "entry_lid": "1.9.42.7.3",
           "spaces_url": "https://spaces.ac.cn/archives/9752",
           "spaces_index_read_url": "https://caojiaolong.github.io/spaces-index/article/9752/"
         },
@@ -127,6 +128,7 @@
           "post_id": "6933",
           "title": "从语言模型到Seq2Seq：Transformer如戏，全靠Mask",
           "ubk_lid": "1.10.10",
+          "entry_lid": "1.10.10.6",
           "spaces_url": "https://spaces.ac.cn/archives/6933",
           "spaces_index_read_url": "https://caojiaolong.github.io/spaces-index/article/6933/"
         },
@@ -134,6 +136,7 @@
           "post_id": "7427",
           "title": "鱼与熊掌兼得：融合检索和生成的SimBERT模型",
           "ubk_lid": "1.15.11",
+          "entry_lid": "1.15.11.3",
           "spaces_url": "https://spaces.ac.cn/archives/7427",
           "spaces_index_read_url": "https://caojiaolong.github.io/spaces-index/article/7427/"
         },
@@ -141,6 +144,7 @@
           "post_id": "10489",
           "title": "VQ的旋转技巧：梯度直通估计的一般推广",
           "ubk_lid": "1.16.85",
+          "entry_lid": "1.16.85.6.3",
           "spaces_url": "https://spaces.ac.cn/archives/10489",
           "spaces_index_read_url": "https://caojiaolong.github.io/spaces-index/article/10489/"
         }
@@ -155,6 +159,7 @@
           "post_id": "5448",
           "title": "最小熵原理（一）：无监督学习的原理",
           "ubk_lid": "1.9.31",
+          "entry_lid": "1.9.31.4.4.4",
           "spaces_url": "https://spaces.ac.cn/archives/5448",
           "spaces_index_read_url": "https://caojiaolong.github.io/spaces-index/article/5448/"
         },
@@ -162,6 +167,7 @@
           "post_id": "5239",
           "title": "从最大似然到EM算法：一致的理解方式",
           "ubk_lid": "1.17.23",
+          "entry_lid": "1.17.23.3",
           "spaces_url": "https://spaces.ac.cn/archives/5239",
           "spaces_index_read_url": "https://caojiaolong.github.io/spaces-index/article/5239/"
         },
@@ -169,6 +175,7 @@
           "post_id": "8512",
           "title": "两个多元正态分布的KL散度、巴氏距离和W距离",
           "ubk_lid": "1.17.30",
+          "entry_lid": "1.17.30.8.4.3",
           "spaces_url": "https://spaces.ac.cn/archives/8512",
           "spaces_index_read_url": "https://caojiaolong.github.io/spaces-index/article/8512/"
         },
@@ -176,6 +183,7 @@
           "post_id": "3534",
           "title": "“熵”不起：从熵、最大熵原理到最大熵模型（一）",
           "ubk_lid": "1.18.4",
+          "entry_lid": "1.18.4.4.3",
           "spaces_url": "https://spaces.ac.cn/archives/3534",
           "spaces_index_read_url": "https://caojiaolong.github.io/spaces-index/article/3534/"
         },
@@ -183,6 +191,7 @@
           "post_id": "3552",
           "title": "“熵”不起：从熵、最大熵原理到最大熵模型（二）",
           "ubk_lid": "1.18.5",
+          "entry_lid": "1.18.5.4.7",
           "spaces_url": "https://spaces.ac.cn/archives/3552",
           "spaces_index_read_url": "https://caojiaolong.github.io/spaces-index/article/3552/"
         },
@@ -190,6 +199,7 @@
           "post_id": "6181",
           "title": "从变分编码、信息瓶颈到正态分布：论遗忘的重要性",
           "ubk_lid": "1.18.11",
+          "entry_lid": "1.18.11.7.4.10",
           "spaces_url": "https://spaces.ac.cn/archives/6181",
           "spaces_index_read_url": "https://caojiaolong.github.io/spaces-index/article/6181/"
         }
@@ -204,6 +214,7 @@
           "post_id": "5655",
           "title": "从动力学角度看优化算法（一）：从SGD到动量加速",
           "ubk_lid": "1.12.9",
+          "entry_lid": "1.12.9.8.5.9",
           "spaces_url": "https://spaces.ac.cn/archives/5655",
           "spaces_index_read_url": "https://caojiaolong.github.io/spaces-index/article/5655/"
         },
@@ -211,6 +222,7 @@
           "post_id": "5643",
           "title": "貌离神合的RNN与ODE：花式RNN简介",
           "ubk_lid": "1.14.8",
+          "entry_lid": "1.14.8.8.3.34",
           "spaces_url": "https://spaces.ac.cn/archives/5643",
           "spaces_index_read_url": "https://caojiaolong.github.io/spaces-index/article/5643/"
         },
@@ -218,6 +230,7 @@
           "post_id": "9370",
           "title": "生成扩散模型漫谈（十四）：构建ODE的一般步骤（上）",
           "ubk_lid": "1.16.59",
+          "entry_lid": "1.16.59.7.23",
           "spaces_url": "https://spaces.ac.cn/archives/9370",
           "spaces_index_read_url": "https://caojiaolong.github.io/spaces-index/article/9370/"
         },
@@ -225,6 +238,7 @@
           "post_id": "10617",
           "title": "生成扩散模型漫谈（二十七）：将步长作为条件输入",
           "ubk_lid": "1.16.72",
+          "entry_lid": "1.16.72.6.32",
           "spaces_url": "https://spaces.ac.cn/archives/10617",
           "spaces_index_read_url": "https://caojiaolong.github.io/spaces-index/article/10617/"
         }
@@ -239,6 +253,7 @@
           "post_id": "9590",
           "title": "梯度视角下的LoRA：简介、分析、猜测及推广",
           "ubk_lid": "1.13.9",
+          "entry_lid": "1.13.9.6.8",
           "spaces_url": "https://spaces.ac.cn/archives/9590",
           "spaces_index_read_url": "https://caojiaolong.github.io/spaces-index/article/9590/"
         },
@@ -246,6 +261,7 @@
           "post_id": "10162",
           "title": "重温SSM（三）：HiPPO的高效计算（S4）",
           "ubk_lid": "1.14.26",
+          "entry_lid": "1.14.26.14.38",
           "spaces_url": "https://spaces.ac.cn/archives/10162",
           "spaces_index_read_url": "https://caojiaolong.github.io/spaces-index/article/10162/"
         },
@@ -253,6 +269,7 @@
           "post_id": "10249",
           "title": "Monarch矩阵：计算高效的稀疏型矩阵分解",
           "ubk_lid": "1.17.42",
+          "entry_lid": "1.17.42.3",
           "spaces_url": "https://spaces.ac.cn/archives/10249",
           "spaces_index_read_url": "https://caojiaolong.github.io/spaces-index/article/10249/"
         },
@@ -260,6 +277,7 @@
           "post_id": "10407",
           "title": "低秩近似之路（二）：SVD",
           "ubk_lid": "1.17.45",
+          "entry_lid": "1.17.45.26.5",
           "spaces_url": "https://spaces.ac.cn/archives/10407",
           "spaces_index_read_url": "https://caojiaolong.github.io/spaces-index/article/10407/"
         }
@@ -274,6 +292,7 @@
           "post_id": "4765",
           "title": "《Attention is All You Need》浅读（简介+代码）",
           "ubk_lid": "1.10.5",
+          "entry_lid": "1.10.5.6.25",
           "spaces_url": "https://spaces.ac.cn/archives/4765",
           "spaces_index_read_url": "https://caojiaolong.github.io/spaces-index/article/4765/"
         },
@@ -281,6 +300,7 @@
           "post_id": "6933",
           "title": "从语言模型到Seq2Seq：Transformer如戏，全靠Mask",
           "ubk_lid": "1.10.10",
+          "entry_lid": "1.10.10.6",
           "spaces_url": "https://spaces.ac.cn/archives/6933",
           "spaces_index_read_url": "https://caojiaolong.github.io/spaces-index/article/6933/"
         },
@@ -288,6 +308,7 @@
           "post_id": "8265",
           "title": "Transformer升级之路：2、博采众长的旋转式位置编码",
           "ubk_lid": "1.11.7",
+          "entry_lid": "1.11.7.4",
           "spaces_url": "https://spaces.ac.cn/archives/8265",
           "spaces_index_read_url": "https://caojiaolong.github.io/spaces-index/article/8265/"
         },
@@ -295,6 +316,7 @@
           "post_id": "8338",
           "title": "Transformer升级之路：3、从Performer到线性Attention",
           "ubk_lid": "1.11.8",
+          "entry_lid": "1.11.8.10.2",
           "spaces_url": "https://spaces.ac.cn/archives/8338",
           "spaces_index_read_url": "https://caojiaolong.github.io/spaces-index/article/8338/"
         },
@@ -302,6 +324,7 @@
           "post_id": "7546",
           "title": "线性Attention的探索：Attention必须有个Softmax吗？",
           "ubk_lid": "1.14.12",
+          "entry_lid": "1.14.12.16.16.2",
           "spaces_url": "https://spaces.ac.cn/archives/7546",
           "spaces_index_read_url": "https://caojiaolong.github.io/spaces-index/article/7546/"
         },
@@ -309,6 +332,7 @@
           "post_id": "11033",
           "title": "线性注意力简史：从模仿、创新到反哺",
           "ubk_lid": "1.14.28",
+          "entry_lid": "1.14.28.9.26",
           "spaces_url": "https://spaces.ac.cn/archives/11033",
           "spaces_index_read_url": "https://caojiaolong.github.io/spaces-index/article/11033/"
         }
@@ -323,6 +347,7 @@
           "post_id": "9590",
           "title": "梯度视角下的LoRA：简介、分析、猜测及推广",
           "ubk_lid": "1.13.9",
+          "entry_lid": "1.13.9.6.8",
           "spaces_url": "https://spaces.ac.cn/archives/9590",
           "spaces_index_read_url": "https://caojiaolong.github.io/spaces-index/article/9590/"
         },
@@ -330,6 +355,7 @@
           "post_id": "10249",
           "title": "Monarch矩阵：计算高效的稀疏型矩阵分解",
           "ubk_lid": "1.17.42",
+          "entry_lid": "1.17.42.3",
           "spaces_url": "https://spaces.ac.cn/archives/10249",
           "spaces_index_read_url": "https://caojiaolong.github.io/spaces-index/article/10249/"
         },
@@ -337,6 +363,7 @@
           "post_id": "4208",
           "title": "SVD分解(一)：自编码器与人工智能",
           "ubk_lid": "1.18.7",
+          "entry_lid": "1.18.7.3",
           "spaces_url": "https://spaces.ac.cn/archives/4208",
           "spaces_index_read_url": "https://caojiaolong.github.io/spaces-index/article/4208/"
         }
@@ -351,6 +378,7 @@
           "post_id": "7367",
           "title": "节省显存的重计算技巧也有了Keras版了",
           "ubk_lid": "1.13.4",
+          "entry_lid": "1.13.4.3",
           "spaces_url": "https://spaces.ac.cn/archives/7367",
           "spaces_index_read_url": "https://caojiaolong.github.io/spaces-index/article/7367/"
         },
@@ -358,6 +386,7 @@
           "post_id": "9138",
           "title": "Ladder Side-Tuning：预训练模型的“过墙梯”",
           "ubk_lid": "1.13.8",
+          "entry_lid": "1.13.8.6.6",
           "spaces_url": "https://spaces.ac.cn/archives/9138",
           "spaces_index_read_url": "https://caojiaolong.github.io/spaces-index/article/9138/"
         },
@@ -365,6 +394,7 @@
           "post_id": "9590",
           "title": "梯度视角下的LoRA：简介、分析、猜测及推广",
           "ubk_lid": "1.13.9",
+          "entry_lid": "1.13.9.6.8",
           "spaces_url": "https://spaces.ac.cn/archives/9590",
           "spaces_index_read_url": "https://caojiaolong.github.io/spaces-index/article/9590/"
         }

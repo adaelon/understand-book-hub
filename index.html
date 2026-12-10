@@ -138,7 +138,44 @@ pre.cmd { margin: 6px 0 0; padding: 10px 12px; background: #1c2c2e; color: #e8f1
 
 <script>
 const esc = s => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-let ALL = [], ACTIVE_ID = null;
+let ALL = [], ACTIVE_ID = null, ACTIVE_LENS = null;
+const MD_CACHE = {};
+
+async function previewLid(pid, targetLid, btn) {
+  const pre = btn.parentElement.parentElement.querySelector("pre.cmd") || btn.nextElementSibling;
+  if (pre.style.display === "block") { pre.style.display = "none"; return; }
+  pre.style.display = "block";
+  pre.textContent = "正在从 caojiaolong.github.io/spaces-index 按 LID 单调锚点切片原文…";
+  try {
+    if (!MD_CACHE[pid]) {
+      const r = await fetch(`https://caojiaolong.github.io/spaces-index/mirror/${encodeURIComponent(pid)}/article.md`);
+      MD_CACHE[pid] = await r.text();
+    }
+    const md = MD_CACHE[pid];
+    const hr = md.indexOf("\n---\n");
+    const body = hr !== -1 ? md.slice(hr + 5) : md;
+    const plain = body.replace(/\[([^\]]+)\]\([^)]+\)/g, (m, lbl) => lbl + " ".repeat(m.length - lbl.length));
+    let norm = "", map = [], ws = false;
+    for (let i = 0; i < plain.length; i++) {
+      if (/\s/.test(plain[i])) { if (!ws) { norm += " "; map.push(i); ws = true; } }
+      else { norm += plain[i]; map.push(i); ws = false; }
+    }
+    const root = ACTIVE_LENS.ubk_lid;
+    const relTarget = targetLid.startsWith(root) ? targetLid.slice(root.length) : targetLid;
+    let cur = 0, lastRaw = 0, posMap = {};
+    for (const [rel, , probe] of (ACTIVE_LENS.lid_anchors || [])) {
+      let p = norm.indexOf(probe, cur);
+      if (p === -1 && probe.length >= 10) p = norm.indexOf(probe.slice(0, 10), cur);
+      if (p !== -1 && p - cur < 5000) { lastRaw = map[p]; cur = p; }
+      posMap[rel] = lastRaw;
+    }
+    const center = posMap[relTarget] ?? 0;
+    const slice = body.slice(Math.max(0, center - 260), Math.min(body.length, center + 760)).trim();
+    pre.textContent = `[spaces-index 原文切片 @ 偏移 ${center}/${body.length} · 苏剑林原文]\n\n…${slice}…`;
+  } catch (e) {
+    pre.textContent = "拉取原文失败：" + e.message;
+  }
+}
 
 function copyText(id, btn) {
   navigator.clipboard.writeText(document.getElementById(id).textContent.trim());
@@ -182,14 +219,17 @@ async function loadArticle(pid) {
   try {
     const res = await fetch(`./spaces-lens/articles/${encodeURIComponent(pid)}.json`);
     const d = await res.json();
+    ACTIVE_LENS = d;
     const stopsHtml = (d.key_stops || []).length ? `
       <div class="section-title">关键推导停靠点（Key Stops · ${d.key_stops.length}）</div>
       <div class="stop-grid">
         ${d.key_stops.slice(0, 8).map(s => `
           <div class="stop-card">
-            <span>${esc(s.stop_type)} · ${esc(s.lid)}</span>
+            <span>${esc(s.stop_type)} · ${esc(s.section || '')} · ${esc(s.lid)}</span>
             <strong>${esc(s.title)}</strong>
             <p>${esc(s.reason)}</p>
+            <button class="copy-btn" style="margin-top:8px;padding:3px 8px;font-size:11.5px" onclick="previewLid('${esc(d.post_id)}','${esc(s.lid)}',this)">按 LID 拉取 spaces-index 原文切片</button>
+            <pre class="cmd" style="display:none;margin-top:8px;background:#f4f6f1;color:#1d3537;border:1px solid var(--line)"></pre>
           </div>
         `).join("")}
       </div>` : "";
@@ -198,7 +238,12 @@ async function loadArticle(pid) {
       <div class="section-title">预构建公式符号语义表（Formulas · 共 ${d.formulas.length} 条，展示前 15 条）</div>
       ${d.formulas.slice(0, 15).map(f => `
         <div class="formula-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:11.5px;color:var(--muted)">
+            <span>小节：${esc(f.section || '正文')} · LID <code>${esc(f.formula_lid)}</code></span>
+            <button class="copy-btn" style="padding:2px 8px;font-size:11.5px" onclick="previewLid('${esc(d.post_id)}','${esc(f.formula_lid)}',this)">核对 spaces-index 原文上下文</button>
+          </div>
           <div class="latex-box">${esc(f.latex)}</div>
+          <pre class="cmd" style="display:none;margin-top:8px;background:#f4f6f1;color:#1d3537;border:1px solid var(--line)"></pre>
           <div class="f-meaning">💡 系统导读：${esc(f.overall_meaning)}</div>
           ${(f.parameters || []).length ? `
             <table class="param-table">
